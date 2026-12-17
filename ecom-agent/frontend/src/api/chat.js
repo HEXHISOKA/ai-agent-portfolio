@@ -50,7 +50,8 @@ export function chatStream(question, handlers = {}) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`
+          Authorization: `Bearer ${getToken()}`,
+          'X-App-Token': getToken()
         },
         body: JSON.stringify({ question, history: handlers.history || [] }),
         signal: controller.signal
@@ -137,7 +138,11 @@ export function chatStream(question, handlers = {}) {
 export async function confirmActions(threadId, approved) {
   const res = await fetch('/api/chat/actions/confirm', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getToken()}`,
+      'X-App-Token': getToken()
+    },
     body: JSON.stringify({ thread_id: threadId, approved })
   })
   const payload = await res.json()

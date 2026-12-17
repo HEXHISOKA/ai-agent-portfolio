@@ -68,6 +68,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { CHART_COLORS, CHART_TEXT_STYLE, useEchart } from '@/composables/useEchart'
+import { themeColor } from '@/utils/chartTheme'
 
 defineOptions({ name: 'Metrics' })
 
@@ -223,13 +224,13 @@ function drawStep() {
     xAxis: {
       type: 'value',
       axisLabel: { formatter: (value) => formatMs(value) },
-      splitLine: { lineStyle: { color: '#f1f5f9' } }
+      splitLine: { lineStyle: { color: themeColor('grid') } }
     },
     yAxis: {
       type: 'category',
       data: rows.map((r) => stepLabel(r.step_name)),
       axisLabel: { width: 110, overflow: 'truncate' },
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      axisLine: { lineStyle: { color: themeColor('axis') } },
       axisTick: { show: false }
     },
     series: [
@@ -243,7 +244,7 @@ function drawStep() {
           show: true,
           position: 'right',
           formatter: (params) => formatMs(params.value),
-          color: '#64748b',
+          color: themeColor('muted'),
           fontSize: 12
         }
       }
@@ -262,13 +263,13 @@ function drawRunTrend() {
       type: 'category',
       boundaryGap: false,
       data: points.map((p) => p.date.slice(5)),
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      axisLine: { lineStyle: { color: themeColor('axis') } },
       axisTick: { show: false }
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
-      splitLine: { lineStyle: { color: '#f1f5f9' } }
+      splitLine: { lineStyle: { color: themeColor('grid') } }
     },
     series: [
       {
@@ -378,11 +379,11 @@ onMounted(load)
 }
 
 .stat-card--warning .stat-card__value {
-  color: #f59e0b;
+  color: var(--app-warning);
 }
 
 .stat-card--danger .stat-card__value {
-  color: #ef4444;
+  color: var(--app-danger);
 }
 
 .metrics__row {

@@ -35,3 +35,10 @@ dist/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ===== 保留 4 张演示评价晒图（其余上传/运行数据仍不提交） =====
+!ecom-agent/backend/uploads/
+ecom-agent/backend/uploads/*
+!ecom-agent/backend/uploads/review_samples/
+!ecom-agent/backend/uploads/review_samples/
+!ecom-agent/backend/uploads/review_samples/*.jpg

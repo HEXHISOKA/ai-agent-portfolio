@@ -66,7 +66,7 @@ AGGREGATE_PATTERN = re.compile(
 )
 
 
-# 检查评价编号、商品编号、评分和正文是否来自 reviews，再记录各自的输出列名。
+# 检查评价编号、商品编号、评分和正文是否来自 tk_reviews，再记录各自的输出列名。
 def _review_fields(sql: str) -> dict[str, str]:
     query = parse_one(sql, read=SQL_DIALECT)
     # 聚合、分组与去重查询不视为逐条评价明细。
@@ -78,8 +78,8 @@ def _review_fields(sql: str) -> dict[str, str]:
     if any(query.find_all(exp.Subquery)):
         return {}
     tables = list(query.find_all(exp.Table))
-    review_tables = [table for table in tables if table.name.lower() == "reviews"]
-    # 必须且只能出现一个 reviews 表实例，否则无法确认四个字段属于同一条评价。
+    review_tables = [table for table in tables if table.name.lower() == "tk_reviews"]
+    # 必须且只能出现一个 tk_reviews 表实例，否则无法确认四个字段属于同一条评价。
     if len(review_tables) != 1:
         return {}
     aliases = {table.alias_or_name.lower() for table in review_tables}
@@ -91,7 +91,7 @@ def _review_fields(sql: str) -> dict[str, str]:
             continue
         # 有别名时核对所属表；无别名时只接受单表评价查询。
         from_review = column.table.lower() in aliases or (
-            not column.table and len(tables) == 1 and tables[0].name.lower() == "reviews"
+            not column.table and len(tables) == 1 and tables[0].name.lower() == "tk_reviews"
         )
         # 记录 id、product_id、rating、content 对应的输出列名，供后续读取结果行。
         if from_review and column.name.lower() in {"id", "product_id", "rating", "content"}:
@@ -179,9 +179,26 @@ def node_semantic_query(state: AgentState) -> dict[str, Any]:
     }
 
 
+def node_semantic_stats_query(state: AgentState) -> dict[str, Any]:
+    _progress("semantic_stats_query", "正在按语义口径统计评价（LLM 同义判定）…")
+    data = semantic_service.topic_stats(
+        state["question"], state.get("product_names", []), history=state.get("history", [])
+    )
+    return {
+        "sql": "", "structured_rows": [], "semantic_rows": data["rows"],
+        "semantic_stats": data["stats"],
+        "truncated": False, "query_failed": False, "review_fields": {},
+        "target_product_ids": [], "need_deepen": False, "aggregate_intent": True,
+    }
+
+
 # 以 SQL 结果为基础合并候选，产出统一证据和前端表格。
 def node_prepare_result(state: AgentState) -> dict[str, Any]:
     evidence = []
+    # 语义统计行只给回答提供口径与分子分母，不具备逐条评价身份，不参与动作计数。
+    stats = state.get("semantic_stats")
+    if stats:
+        evidence.append({**stats, "sources": ["semantic"], "evidence_type": "semantic_stats"})
     # 仅用评价编号建立去重映射，商品与订单编号不参与此映射。
     reviews = {}
     fields = state.get("review_fields", {})
@@ -207,7 +224,10 @@ def node_prepare_result(state: AgentState) -> dict[str, Any]:
     for row in state.get("semantic_rows", []):
         similarity = float(row["similarity"])
         # 丢弃相似度为非有限数或低于 MIN_SIMILARITY 的候选，已保留的 SQL 行不受影响。
-        if not isfinite(similarity) or similarity < MIN_SIMILARITY:
+        # 语义统计的命中由 LLM 按语义核验，因此不按向量相似度阈值再次淘汰。
+        if not isfinite(similarity) or (
+            state["route"] != "semantic_stats" and similarity < MIN_SIMILARITY
+        ):
             continue
         # MySQL 回查后的评价若已不属于目标商品，就丢弃，避免使用过期索引关联。
         if state["route"] == "sql" and row.get("product_id") not in targets:

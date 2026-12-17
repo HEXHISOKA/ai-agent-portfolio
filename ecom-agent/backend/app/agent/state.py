@@ -5,6 +5,8 @@ class AgentState(TypedDict, total=False):
     # 对话服务提供问题和商品名，路由节点写入查询方式与理由。
     question: str
     product_names: list[str]
+    # history 仅用于语义统计理解范围指代（如追问"全量占比"沿用上轮品类），不参与 SQL。
+    history: list[dict[str, Any]]
     route: str
     kind: str
     route_reason: str
@@ -13,6 +15,8 @@ class AgentState(TypedDict, total=False):
     sql: str
     structured_rows: list[dict[str, Any]]
     semantic_rows: list[dict[str, Any]]
+    # semantic_stats 为语义占比统计口径（总数/命中数/占比/主题），由独立语义统计节点写入。
+    semantic_stats: dict[str, Any]
     truncated: bool
     # query_failed 标记两次 SQL 执行均失败；aggregate_intent 只用于选择失败提示。
     query_failed: bool

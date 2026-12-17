@@ -1,73 +1,65 @@
 from datetime import datetime
-from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, field_serializer
 
 
 class ProductItem(BaseModel):
-    """商品只读模型"""
+    """商品只读模型（TikTok 商品目录格式）"""
 
     id: int
+    product_no: str
+    sku: str
     name: str
     category: str
     description: str
-    price: Decimal
+    price_usd: float
     stock: int
-    shelf_status: str
+    status: str
     review_status: str
-    create_time: datetime | None = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-    @field_serializer("price")
-    def _price_to_float(self, v: Decimal) -> float:
-        return float(v)
+    create_time: datetime | str | None = None
 
     @field_serializer("create_time")
-    def _create_time(self, v: datetime | None) -> str | None:
-        return v.strftime("%Y-%m-%d %H:%M:%S") if v else None
+    def _create_time(self, v):
+        return v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, datetime) else v
 
 
 class OrderItem(BaseModel):
-    """订单只读模型"""
+    """订单只读模型（TikTok Shop 订单格式，金额折算 USD）"""
 
     id: int
     order_no: str
     product_id: int
     product_name: str
-    buyer_name: str
+    market: str
+    buyer_handle: str
     quantity: int
-    amount: Decimal
+    amount_usd: float
+    currency: str
     status: str
-    create_time: datetime | None = None
+    order_time: datetime | str | None = None
 
-    model_config = ConfigDict(from_attributes=True)
-
-    @field_serializer("amount")
-    def _amount_to_float(self, v: Decimal) -> float:
-        return float(v)
-
-    @field_serializer("create_time")
-    def _create_time(self, v: datetime | None) -> str | None:
-        return v.strftime("%Y-%m-%d %H:%M:%S") if v else None
+    @field_serializer("order_time")
+    def _order_time(self, v):
+        return v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, datetime) else v
 
 
 class ReviewItem(BaseModel):
-    """评价只读模型"""
+    """评价只读模型（TikTok 评价格式）"""
 
     id: int
+    review_no: str
     product_id: int
     product_name: str
     order_id: int | None = None
     rating: int
     content: str
     img: str | None = None
-    create_time: datetime | None = None
-
-    model_config = ConfigDict(from_attributes=True)
+    language: str
+    market: str
+    create_time: datetime | str | None = None
 
     @field_serializer("create_time")
-    def _create_time(self, v: datetime | None) -> str | None:
-        return v.strftime("%Y-%m-%d %H:%M:%S") if v else None
+    def _create_time(self, v):
+        return v.strftime("%Y-%m-%d %H:%M:%S") if isinstance(v, datetime) else v
 
 
 class RatingBucket(BaseModel):
@@ -84,16 +76,12 @@ class ProductReviewSummary(BaseModel):
 
 class ProductOrderSummary(BaseModel):
     order_count: int
-    total_amount: Decimal
-    last_order_time: datetime | None = None
-
-    @field_serializer("total_amount")
-    def _amount(self, value: Decimal) -> float:
-        return float(value)
+    total_amount_usd: float
+    last_order_time: datetime | str | None = None
 
     @field_serializer("last_order_time")
-    def _time(self, value: datetime | None) -> str | None:
-        return value.strftime("%Y-%m-%d %H:%M:%S") if value else None
+    def _time(self, value):
+        return value.strftime("%Y-%m-%d %H:%M:%S") if isinstance(value, datetime) else value
 
 
 class ProductReportItem(BaseModel):

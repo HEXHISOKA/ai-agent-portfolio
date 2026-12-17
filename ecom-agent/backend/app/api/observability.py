@@ -6,7 +6,6 @@ from app.dependencies.auth import get_current_user
 from app.models.user import User
 from app.common.response import Response
 from app.observability import service as obs_service
-from app.services import confirmation_service
 from app.schemas.observability import FeedbackRequest
 
 router = APIRouter(prefix="/observability", tags=["运行历史"])
@@ -28,6 +27,7 @@ def get_stats(user: CurrentUser, db: Db,
 
 @router.get("/runs/{run_id}")
 def get_run(run_id: int, user: CurrentUser, db: Db):
+    from app.services import confirmation_service
     data = obs_service.get_run_detail(db, run_id, user.id)
     data["pending_confirmation"] = confirmation_service.get_pending_confirmation(data["thread_id"], user.id)
     return Response.success(data=data)

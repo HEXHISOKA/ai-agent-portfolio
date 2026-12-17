@@ -49,6 +49,7 @@ def build_analysis_graph():
     builder.add_node("route_question", record_node("route_question", analysis_agent.route))
     builder.add_node("structured_query", record_node("structured_query", analysis_agent.structured_query))
     builder.add_node("semantic_query", record_node("semantic_query", analysis_agent.semantic_query))
+    builder.add_node("semantic_stats_query", record_node("semantic_stats_query", analysis_agent.semantic_stats_query))
     builder.add_node("judge_deepen", record_node("judge_deepen", analysis_agent.judge_deepen))
     builder.add_node("deepen_semantic", record_node("deepen_semantic", analysis_agent.deepen_semantic))
     builder.add_node("prepare_result", record_node("prepare_result", analysis_agent.prepare_result))
@@ -61,7 +62,8 @@ def build_analysis_graph():
     builder.add_edge("scheduler_start", "route_question")
     builder.add_conditional_edges(
         "route_question", nodes.select_query_branch,
-        {"sql": "structured_query", "semantic": "semantic_query"},
+        {"sql": "structured_query", "semantic": "semantic_query",
+         "semantic_stats": "semantic_stats_query"},
     )
     # SQL 阶段结束后统一判断；失败、统计问题或非评价明细会跳过补充。
     builder.add_edge("structured_query", "judge_deepen")
@@ -73,6 +75,7 @@ def build_analysis_graph():
     # 补充检索和直接语义检索汇入同一节点，统一过滤、去重和合并来源。
     builder.add_edge("deepen_semantic", "prepare_result")
     builder.add_edge("semantic_query", "prepare_result")
+    builder.add_edge("semantic_stats_query", "prepare_result")
     # 整理证据后读取本人历史摘要，再交给报告决策；高风险在确认节点暂停。
     # 图暂停或结束后，由对话服务根据同一份证据生成流式回答。
     builder.add_edge("prepare_result", "recent_logs")

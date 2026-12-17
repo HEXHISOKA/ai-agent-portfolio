@@ -1,3 +1,5 @@
+"""商品 / 订单 / 评价只读查询：全部读取 TikTok 店铺统一数据表。"""
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import case, func, or_
@@ -7,9 +9,7 @@ from app.common.exceptions import BusinessException
 from app.common.response import PageResponse
 from app.models.alert_notification import AlertNotification
 from app.models.diagnosis_report import DiagnosisReport
-from app.models.order import Order
-from app.models.product import Product
-from app.models.review import Review
+from app.models.ops import TkInventory, TkOrder, TkProduct, TkReview
 from app.schemas.ecommerce import (
     OrderDetail,
     OrderItem,
@@ -24,130 +24,230 @@ from app.schemas.ecommerce import (
 )
 
 
+def _fmt_dt(value: datetime | None) -> str | None:
+    return value.strftime("%Y-%m-%d %H:%M:%S") if value else None
+
+
+def _available_stock(db: Session, product_ids: list[int]) -> dict[int, int]:
+    """可售库存 = 各店铺（在库 - 已占用）之和。"""
+    if not product_ids:
+        return {}
+    stock: dict[int, int] = {}
+    rows = db.query(TkInventory).filter(TkInventory.product_id.in_(product_ids)).all()
+    for inv in rows:
+        available = max(int(inv.on_hand or 0) - int(inv.reserved or 0), 0)
+        stock[inv.product_id] = stock.get(inv.product_id, 0) + available
+    return stock
+
+
+def _product_dict(p: TkProduct, stock: int) -> dict:
+    return {
+        "id": p.id,
+        "product_no": p.product_no,
+        "sku": p.sku,
+        "name": p.name,
+        "category": p.category,
+        "description": p.description,
+        "price_usd": float(p.price_usd),
+        "stock": stock,
+        "status": p.status,
+        "review_status": p.review_status,
+        "create_time": _fmt_dt(p.create_time),
+    }
+
+
+def _order_dict(o: TkOrder, product_name: str) -> dict:
+    return {
+        "id": o.id,
+        "order_no": o.order_no,
+        "product_id": o.product_id,
+        "product_name": product_name or "",
+        "market": o.market,
+        "buyer_handle": o.buyer_handle or "",
+        "quantity": int(o.quantity or 0),
+        "amount_usd": round(float(o.total_amount or 0) * float(o.fx_rate_to_usd or 1), 2),
+        "currency": o.currency,
+        "status": o.status,
+        "order_time": _fmt_dt(o.order_time),
+    }
+
+
+def _review_dict(r: TkReview, product_name: str) -> dict:
+    return {
+        "id": r.id,
+        "review_no": r.review_no,
+        "product_id": r.product_id,
+        "product_name": product_name or "",
+        "order_id": r.order_id,
+        "rating": r.rating,
+        "content": r.content,
+        "img": r.img,
+        "language": r.language,
+        "market": r.market,
+        "create_time": _fmt_dt(r.created_at),
+    }
+
+
 def list_products(
     db: Session, page: int, page_size: int, keywords: str | None = None
 ) -> PageResponse:
-    """分页查询商品列表"""
-    query = db.query(Product)
+    """分页查询商品列表（tk_products）"""
+    query = db.query(TkProduct)
     if keywords:
         like = f"%{keywords.strip()}%"
         query = query.filter(
-            or_(Product.name.ilike(like), Product.category.ilike(like))
+            or_(TkProduct.name.ilike(like), TkProduct.category.ilike(like), TkProduct.sku.ilike(like))
         )
     total = query.count()
     rows = (
-        query.order_by(Product.id.desc())
+        query.order_by(TkProduct.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
         .all()
     )
-    return PageResponse(
-        list=[ProductItem.model_validate(row) for row in rows], total=total
-    )
+    stock = _available_stock(db, [p.id for p in rows])
+    items = [ProductItem.model_validate(_product_dict(p, stock.get(p.id, 0))) for p in rows]
+    return PageResponse(list=items, total=total)
 
 
 def list_orders(
     db: Session, page: int, page_size: int, keywords: str | None = None
 ) -> PageResponse:
-    """分页查询订单列表"""
-    query = db.query(Order, Product.name.label("product_name")).outerjoin(
-        Product, Order.product_id == Product.id
+    """分页查询订单列表（tk_orders）"""
+    query = db.query(TkOrder, TkProduct.name.label("product_name")).outerjoin(
+        TkProduct, TkOrder.product_id == TkProduct.id
     )
     if keywords:
         like = f"%{keywords.strip()}%"
         query = query.filter(
             or_(
-                Order.order_no.ilike(like),
-                Order.buyer_name.ilike(like),
-                Product.name.ilike(like),
+                TkOrder.order_no.ilike(like),
+                TkOrder.buyer_handle.ilike(like),
+                TkProduct.name.ilike(like),
             )
         )
     total = query.count()
     rows = (
-        query.order_by(Order.id.desc())
+        query.order_by(TkOrder.order_time.desc(), TkOrder.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
         .all()
     )
-    for order, product_name in rows:
-        order.product_name = product_name
-    return PageResponse(
-        list=[OrderItem.model_validate(order) for order, _ in rows], total=total
-    )
+    items = [OrderItem.model_validate(_order_dict(order, product_name)) for order, product_name in rows]
+    return PageResponse(list=items, total=total)
 
 
 def list_reviews(
     db: Session, page: int, page_size: int, keywords: str | None = None
 ) -> PageResponse:
-    """分页查询评价列表"""
-    query = db.query(Review, Product.name.label("product_name")).outerjoin(
-        Product, Review.product_id == Product.id
+    """分页查询评价列表（tk_reviews）"""
+    query = db.query(TkReview, TkProduct.name.label("product_name")).outerjoin(
+        TkProduct, TkReview.product_id == TkProduct.id
     )
     if keywords:
         like = f"%{keywords.strip()}%"
-        query = query.filter(or_(Review.content.ilike(like), Product.name.ilike(like)))
+        query = query.filter(
+            or_(TkReview.content.ilike(like), TkProduct.name.ilike(like), TkReview.review_no.ilike(like))
+        )
     total = query.count()
     rows = (
-        query.order_by(Review.id.desc())
+        query.order_by(TkReview.created_at.desc(), TkReview.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
         .all()
     )
-    for review, product_name in rows:
-        review.product_name = product_name
-    return PageResponse(
-        list=[ReviewItem.model_validate(review) for review, _ in rows], total=total
-    )
-
-
-# 详情复用已有只读字段模型，不向ORM实例临时写入商品名称。
-def _named_item(schema, row, product_name):
-    values = {column.name: getattr(row, column.name) for column in row.__table__.columns}
-    return schema.model_validate({**values, "product_name": product_name or ""})
+    items = [ReviewItem.model_validate(_review_dict(review, product_name)) for review, product_name in rows]
+    return PageResponse(list=items, total=total)
 
 
 def get_order_detail(db: Session, order_id: int):
-    row = (db.query(Order, Product.name).outerjoin(Product, Order.product_id == Product.id)
-           .filter(Order.id == order_id).first())
+    row = (
+        db.query(TkOrder, TkProduct.name)
+        .outerjoin(TkProduct, TkOrder.product_id == TkProduct.id)
+        .filter(TkOrder.id == order_id)
+        .first()
+    )
     if row is None:
         raise BusinessException("订单不存在", code=404)
     order, product_name = row
-    # 只展示该订单关联的最新评价；没有评价时返回null，而非伪造空评价。
-    review = (db.query(Review).filter(Review.order_id == order_id)
-              .order_by(Review.id.desc()).first())
-    return OrderDetail(order=_named_item(OrderItem, order, product_name),
-                       review=_named_item(ReviewItem, review, product_name) if review else None)
+    review = (
+        db.query(TkReview)
+        .filter(TkReview.order_id == order_id)
+        .order_by(TkReview.id.desc())
+        .first()
+    )
+    return OrderDetail(
+        order=OrderItem.model_validate(_order_dict(order, product_name)),
+        review=ReviewItem.model_validate(_review_dict(review, product_name)) if review else None,
+    )
 
 
 def get_product_detail(db: Session, product_id: int, user_id: int):
-    product = db.get(Product, product_id)
+    product = db.get(TkProduct, product_id)
     if product is None:
         raise BusinessException("商品不存在", code=404)
-    counts = dict(db.query(Review.rating, func.count(Review.id))
-                  .filter(Review.product_id == product_id).group_by(Review.rating).all())
-    avg = db.query(func.avg(Review.rating)).filter(Review.product_id == product_id).scalar()
-    reviews = (db.query(Review).filter(Review.product_id == product_id)
-               .order_by(Review.create_time.desc(), Review.id.desc()).limit(5).all())
-    # 订单数包含所有状态；成交额排除取消订单，与首页已有统计口径一致。
-    order_count, amount, last_time = db.query(func.count(Order.id),
-        func.sum(case((Order.status != "cancelled", Order.amount), else_=0)),
-        func.max(Order.create_time)).filter(Order.product_id == product_id).one()
-    orders = (db.query(Order).filter(Order.product_id == product_id)
-              .order_by(Order.create_time.desc(), Order.id.desc()).limit(3).all())
-    # 商品、订单和评价是共享业务数据；报告与预警先按当前用户过滤再取最近三条。
-    # 管理员也沿用本人范围，不能通过商品详情绕过列表的用户归属限制。
-    reports = (db.query(DiagnosisReport).filter(DiagnosisReport.product_id == product_id,
-               DiagnosisReport.created_by == user_id)
-               .order_by(DiagnosisReport.create_time.desc(), DiagnosisReport.id.desc()).limit(3).all())
-    alerts = (db.query(AlertNotification).filter(AlertNotification.product_id == product_id,
-              AlertNotification.created_by == user_id)
-              .order_by(AlertNotification.create_time.desc(), AlertNotification.id.desc()).limit(3).all())
-    return ProductDetail(product=ProductItem.model_validate(product),
-        review_summary=ProductReviewSummary(review_count=sum(counts.values()),
-            avg_rating=round(float(avg or 0), 2), bad_count=sum(n for rating,n in counts.items() if rating<=2),
-            rating_distribution=[RatingBucket(rating=star,count=counts.get(star,0)) for star in range(1,6)]),
-        recent_reviews=[_named_item(ReviewItem,r,product.name) for r in reviews],
-        order_summary=ProductOrderSummary(order_count=order_count,total_amount=amount or Decimal("0.00"),last_order_time=last_time),
-        recent_orders=[_named_item(OrderItem,o,product.name) for o in orders],
+    stock = _available_stock(db, [product_id]).get(product_id, 0)
+
+    counts = dict(
+        db.query(TkReview.rating, func.count(TkReview.id))
+        .filter(TkReview.product_id == product_id)
+        .group_by(TkReview.rating)
+        .all()
+    )
+    avg = db.query(func.avg(TkReview.rating)).filter(TkReview.product_id == product_id).scalar()
+    reviews = (
+        db.query(TkReview)
+        .filter(TkReview.product_id == product_id)
+        .order_by(TkReview.created_at.desc(), TkReview.id.desc())
+        .limit(5)
+        .all()
+    )
+    # 订单数包含全部状态；成交额按 USD 折算并排除取消订单。
+    order_count, amount_usd, last_time = db.query(
+        func.count(TkOrder.id),
+        func.sum(case(
+            (TkOrder.status != "CANCELLED", TkOrder.total_amount * TkOrder.fx_rate_to_usd),
+            else_=0,
+        )),
+        func.max(TkOrder.order_time),
+    ).filter(TkOrder.product_id == product_id).one()
+    orders = (
+        db.query(TkOrder)
+        .filter(TkOrder.product_id == product_id)
+        .order_by(TkOrder.order_time.desc(), TkOrder.id.desc())
+        .limit(3)
+        .all()
+    )
+    # 报告与预警先按当前用户过滤再取最近三条。
+    reports = (
+        db.query(DiagnosisReport)
+        .filter(DiagnosisReport.product_id == product_id, DiagnosisReport.created_by == user_id)
+        .order_by(DiagnosisReport.id.desc())
+        .limit(3)
+        .all()
+    )
+    alerts = (
+        db.query(AlertNotification)
+        .filter(AlertNotification.product_id == product_id, AlertNotification.created_by == user_id)
+        .order_by(AlertNotification.id.desc())
+        .limit(3)
+        .all()
+    )
+    return ProductDetail(
+        product=ProductItem.model_validate(_product_dict(product, stock)),
+        review_summary=ProductReviewSummary(
+            review_count=sum(counts.values()),
+            avg_rating=round(float(avg or 0), 2),
+            bad_count=sum(n for rating, n in counts.items() if rating <= 2),
+            rating_distribution=[RatingBucket(rating=star, count=counts.get(star, 0)) for star in range(1, 6)],
+        ),
+        recent_reviews=[ReviewItem.model_validate(_review_dict(r, product.name)) for r in reviews],
+        order_summary=ProductOrderSummary(
+            order_count=int(order_count or 0),
+            total_amount_usd=round(float(amount_usd or Decimal("0")), 2),
+            last_order_time=_fmt_dt(last_time),
+        ),
+        recent_orders=[OrderItem.model_validate(_order_dict(o, product.name)) for o in orders],
         reports=[ProductReportItem.model_validate(r) for r in reports],
-        alerts=[ProductAlertItem.model_validate(a) for a in alerts])
+        alerts=[ProductAlertItem.model_validate(a) for a in alerts],
+    )

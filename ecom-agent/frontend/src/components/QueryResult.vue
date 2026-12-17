@@ -102,7 +102,7 @@ function displayValue(value) {
   margin: 0;
   padding: 12px;
   overflow-x: auto;
-  background: #f8fafc;
+  background: var(--app-surface-soft);
   font:
     12px/1.7 Consolas,
     monospace;

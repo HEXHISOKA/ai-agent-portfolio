@@ -18,7 +18,7 @@ class AlertNotification(Base):
         String(20), nullable=False, default="warning", comment="warning/critical"
     )
     product_id: Mapped[int | None] = mapped_column(
-        ForeignKey("products.id"), nullable=True, comment="关联商品"
+        ForeignKey("tk_products.id"), nullable=True, comment="关联商品"
     )
     is_read: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, comment="0未读 1已读"

@@ -7,6 +7,7 @@ import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
+import { CHART_COLORS as THEME_COLORS, TEXT_STYLE as THEME_TEXT_STYLE } from '@/utils/chartTheme'
 
 echarts.use([
   LineChart,
@@ -18,11 +19,10 @@ echarts.use([
   CanvasRenderer
 ])
 
-export const CHART_COLORS = ['#2563eb', '#38bdf8', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6']
-
-/** 图表里统一的字体与文字色，页面按需覆盖 */
+/** 图表配色与文字色统一从当前主题 CSS 变量取值 */
+export const CHART_COLORS = THEME_COLORS
 export const CHART_TEXT_STYLE = {
-  color: '#64748b',
+  get color() { return THEME_TEXT_STYLE.color },
   fontFamily: 'inherit'
 }
 

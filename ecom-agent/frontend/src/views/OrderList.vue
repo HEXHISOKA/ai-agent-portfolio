@@ -22,9 +22,10 @@
       >
         <el-table-column prop="order_no" label="订单号" min-width="140" show-overflow-tooltip />
         <el-table-column prop="product_name" label="商品" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="buyer_name" label="买家" width="100" />
+        <el-table-column prop="buyer_handle" label="买家" width="150" show-overflow-tooltip />
+        <el-table-column prop="market" label="市场" width="70" />
         <el-table-column prop="quantity" label="数量" width="70" />
-        <el-table-column prop="amount" label="实付" width="90" />
+        <el-table-column prop="amount_usd" label="实付 (USD)" width="105" />
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-tag size="small" effect="light" round :type="statusTag(row.status)">
@@ -32,9 +33,9 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="create_time" label="下单时间" width="170">
+        <el-table-column prop="order_time" label="下单时间" width="170">
           <template #default="{ row }">
-            <span class="time-text">{{ row.create_time }}</span>
+            <span class="time-text">{{ row.order_time }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="90" fixed="right">
@@ -76,17 +77,17 @@
           </div>
           <div class="order-detail__row">
             <span class="order-detail__label">买家</span>
-            <span class="order-detail__value">{{ detail.order.buyer_name }}</span>
+            <span class="order-detail__value">{{ detail.order.buyer_handle }} · {{ detail.order.market }}</span>
           </div>
           <div class="order-detail__row">
             <span class="order-detail__label">数量 / 实付</span>
             <span class="order-detail__value">
-              {{ detail.order.quantity }} 件 / {{ formatMoney(detail.order.amount) }}
+              {{ detail.order.quantity }} 件 / {{ formatMoney(detail.order.amount_usd) }}
             </span>
           </div>
           <div class="order-detail__row">
             <span class="order-detail__label">下单时间</span>
-            <span class="order-detail__value time-text">{{ detail.order.create_time }}</span>
+            <span class="order-detail__value time-text">{{ detail.order.order_time }}</span>
           </div>
         </div>
 
@@ -136,11 +137,12 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 defineOptions({ name: 'OrderList' })
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { getOrderPageList, getOrderDetail } from '@/api/ecommerce'
-const tableHeaderStyle = { backgroundColor: '#f8fafc', color: '#475569', fontWeight: 600 }
+const tableHeaderStyle = { backgroundColor: themeColor('surface'), color: themeColor('textSoft'), fontWeight: 600 }
 const params = reactive({ page: 1, pageSize: 10, keywords: '' })
 const loading = ref(false)
 const tableData = ref([])
@@ -151,27 +153,29 @@ const detail = ref(null)
 
 function statusLabel(v) {
   const map = {
-    paid: '已支付',
-    shipped: '已发货',
-    completed: '已完成',
-    cancelled: '已取消'
+    AWAITING_SHIPMENT: '待发货',
+    IN_TRANSIT: '运输中',
+    DELIVERED: '已送达',
+    COMPLETED: '已完成',
+    CANCELLED: '已取消'
   }
   return map[v] || v || '-'
 }
 
 function statusTag(v) {
   const map = {
-    paid: '',
-    shipped: 'warning',
-    completed: 'success',
-    cancelled: 'info'
+    AWAITING_SHIPMENT: 'warning',
+    IN_TRANSIT: 'warning',
+    DELIVERED: 'success',
+    COMPLETED: 'success',
+    CANCELLED: 'info'
   }
   return map[v] || 'info'
 }
 
 function formatMoney(value) {
   const num = Number(value || 0)
-  return `¥${num.toLocaleString('zh-CN', {
+  return `$${num.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`
@@ -296,7 +300,7 @@ onMounted(load)
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #f8fafc;
+  background: var(--app-surface-soft);
 }
 
 .order-detail__review-head {
@@ -343,7 +347,7 @@ onMounted(load)
   justify-content: center;
   font-size: 11px;
   color: var(--app-text-secondary);
-  background: #f1f5f9;
+  background: var(--app-grid-soft);
   border-radius: 4px;
 }
 

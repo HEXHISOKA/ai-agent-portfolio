@@ -162,6 +162,7 @@ import { submitFeedback, getRun } from '@/api/observability'
 import { getUserInfo, getToken } from '@/utils/auth'
 import { readChatCache, writeChatCache, clearChatCaches } from '@/utils/chat-cache'
 import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 // 每次用累计正文重新解析，让跨 token 的加粗、列表和表格在补全后正确显示。
 function renderMarkdown(text) {
@@ -220,8 +221,11 @@ function parseStepText(message, payload = {}) {
 const cacheOwner = getUserInfo()?.id
 const cacheToken = getToken()
 const restored = readChatCache(cacheOwner)
+const route = useRoute()
+// 首页 AI 卡片等入口通过 ?ask= 带入预填问题，不自动发送，用户可修改后再提问。
+const askFromQuery = typeof route.query.ask === 'string' ? route.query.ask.trim().slice(0, 500) : ''
 const messages = ref(restored.messages)
-const question = ref(restored.draft)
+const question = ref(askFromQuery || restored.draft)
 const sending = ref(false)
 const scrollRef = ref()
 const contentRef = ref()
@@ -543,7 +547,7 @@ onUnmounted(() => {
 .msg { min-width: 0; }
 .msg--user { align-self: flex-end; max-width: 80%; }
 .msg--assistant { align-self: flex-start; max-width: 85%; }
-.msg__bubble { padding: 10px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: #f8fafc; }
+.msg__bubble { padding: 10px 12px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface-soft); }
 .msg--user .msg__bubble { background: var(--el-color-primary-light-9); border-color: var(--el-color-primary-light-7); overflow-wrap: anywhere; }
 .msg__question { white-space: pre-wrap; }
 .msg__label { font-size: 12px; color: var(--app-text-secondary); margin-bottom: 4px; }
@@ -555,13 +559,13 @@ onUnmounted(() => {
 .msg__content :deep(ol) { list-style: decimal; }
 .msg__content :deep(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .msg__content :deep(th), .msg__content :deep(td) { padding: 8px; border: 1px solid var(--app-border); }
-.msg__content :deep(th) { background: #f8fafc; }
-.msg__content :deep(pre) { white-space: pre; overflow-x: auto; padding: 12px; background: #f1f5f9; }
+.msg__content :deep(th) { background: var(--app-surface-soft); }
+.msg__content :deep(pre) { white-space: pre; overflow-x: auto; padding: 12px; background: var(--app-grid-soft); }
 .msg__foot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .msg__foot :deep(.el-button) { min-width: 32px; min-height: 32px; margin-left: 0; }
-.process { max-width: 85%; min-width: 0; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: #f8fafc; overflow: hidden; }
+.process { max-width: 85%; min-width: 0; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface-soft); overflow: hidden; }
 .process__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: 0; background: transparent; padding: 8px 12px; text-align: left; cursor: pointer; color: var(--app-text-secondary); font-size: 13px; }
-.process__head:hover { background: rgba(15,23,42,.04); }
+.process__head:hover { background: rgba(23,37,31,.04); }
 .process__head:focus-visible { outline: 2px solid var(--app-primary); outline-offset: -2px; }
 .process__summary { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-variant-numeric: tabular-nums; }
 .process__toggle { flex-shrink: 0; color: var(--el-color-primary); font-size: 12px; }

@@ -24,7 +24,7 @@ class DiagnosisReport(Base):
         Integer, nullable=False, default=0, comment="证据条数"
     )
     product_id: Mapped[int | None] = mapped_column(
-        ForeignKey("products.id"), nullable=True, comment="关联商品"
+        ForeignKey("tk_products.id"), nullable=True, comment="关联商品"
     )
     created_by: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"), nullable=True, comment="触发用户"

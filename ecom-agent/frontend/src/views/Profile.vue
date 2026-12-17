@@ -145,16 +145,16 @@ onMounted(() => {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  background: #f8fafc;
+  background: var(--app-surface-soft);
   transition: var(--el-transition-duration-fast);
 }
 .avatar-uploader .el-upload:hover {
   border-color: var(--el-color-primary);
-  background: #f0f7ff;
+  background: var(--app-list-bg);
 }
 .el-icon.avatar-uploader-icon {
   font-size: 28px;
-  color: #8c939d;
+  color: var(--app-text-faint);
   width: 120px;
   height: 120px;
   text-align: center;

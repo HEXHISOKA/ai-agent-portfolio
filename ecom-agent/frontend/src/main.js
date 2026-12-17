@@ -7,6 +7,10 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import '@/assets/css/theme.css'
 import '@/assets/css/global.css'
+import '@/assets/css/themes.css'
+import { initTheme } from '@/composables/useTheme'
+
+initTheme()
 
 const app = createApp(App)
 

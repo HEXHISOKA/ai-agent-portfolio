@@ -38,6 +38,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as echarts from 'echarts'
+import { themeColor } from '@/utils/chartTheme'
 
 const props = defineProps({ stats: { type: Object, required: true } })
 const trendRef = ref(), ratingRef = ref()
@@ -49,7 +50,7 @@ const trendAmount = computed(() => props.stats.order_trend.reduce(
 ) / 100)
 const maxBadCount = computed(() => Math.max(1, ...props.stats.worst_products.map(row => row.bad_count)))
 function formatMoney(value) {
-  return `¥${Number(value || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `$${Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 function badBarWidth(count) {
   // 按当前排行最大低分条数缩放，最短保留6%便于看清，不表示差评率。
@@ -61,9 +62,9 @@ function render() {
   trendChart ||= echarts.init(trendRef.value)
   ratingChart ||= echarts.init(ratingRef.value)
   const points = props.stats.order_trend
-  const textStyle = { color: '#64748b', fontFamily: 'inherit' }
+  const textStyle = { color: themeColor('muted'), fontFamily: 'inherit' }
   trendChart.setOption({
-    color: ['#2563eb'], textStyle,
+    color: [themeColor('primary')], textStyle,
     grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
@@ -75,23 +76,23 @@ function render() {
     },
     xAxis: {
       type: 'category', boundaryGap: false, data: points.map(row => row.date.slice(5)),
-      axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false },
+      axisLine: { lineStyle: { color: themeColor('axis') } }, axisTick: { show: false },
       axisLabel: { interval: Math.max(0, Math.ceil(points.length / 10) - 1) }
     },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: themeColor('grid') } } },
     series: [{ name: '订单量', type: 'line', smooth: true, symbolSize: 6,
       data: points.map(row => row.count), areaStyle: { opacity: 0.12 } }]
   }, true)
-  const colors = { 1: '#ef4444', 2: '#f59e0b', 3: '#94a3b8', 4: '#38bdf8', 5: '#10b981' }
+  const colors = { 1: themeColor('danger'), 2: themeColor('warning'), 3: themeColor('faint'), 4: themeColor('info'), 5: themeColor('good') }
   ratingChart.setOption({
     textStyle, grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
     tooltip: { trigger: 'axis', valueFormatter: value => `${value} 条` },
     xAxis: { type: 'category', data: props.stats.rating_distribution.map(row => `${row.rating} 星`),
-      axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false } },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+      axisLine: { lineStyle: { color: themeColor('axis') } }, axisTick: { show: false } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: themeColor('grid') } } },
     series: [{ name: '评价数', type: 'bar', barMaxWidth: 48,
       data: props.stats.rating_distribution.map(row => ({ value: row.count,
-        itemStyle: { color: colors[row.rating] || '#2563eb', borderRadius: [4, 4, 0, 0] } })) }]
+        itemStyle: { color: colors[row.rating] || themeColor('primary'), borderRadius: [4, 4, 0, 0] } })) }]
   }, true)
 }
 onMounted(() => {
@@ -120,9 +121,9 @@ onBeforeUnmount(() => {
 .rank-item + .rank-item { margin-top: 14px; }
 .rank-item__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rank-item__name { font-size: 13px; color: var(--app-text); }
-.rank-item__bad { font-size: 12px; color: #ef4444; flex-shrink: 0; }
-.rank-item__bar { margin: 6px 0 4px; height: 6px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
-.rank-item__bar-inner { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); }
+.rank-item__bad { font-size: 12px; color: var(--app-danger); flex-shrink: 0; }
+.rank-item__bar { margin: 6px 0 4px; height: 6px; border-radius: 999px; background: var(--app-grid-soft); overflow: hidden; }
+.rank-item__bar-inner { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--app-warning), var(--app-danger)); }
 .rank-item__meta { font-size: 12px; color: var(--app-text-secondary); }
 @media (max-width: 1100px) { .dash-row { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -84,6 +84,7 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { onMounted, ref } from 'vue'
@@ -96,7 +97,7 @@ const detail = ref(null), opened = ref(false), detailLoading = ref(false)
 const confirming = ref(false), feedbackLoading = ref(false), comment = ref('')
 let listRequest = 0
 
-const tableHeaderStyle = { backgroundColor: '#f8fafc', color: '#475569', fontWeight: 600 }
+const tableHeaderStyle = { backgroundColor: themeColor('surface'), color: themeColor('textSoft'), fontWeight: 600 }
 
 function routeLabel(value) {
   return { sql: '结构化', structured: '结构化', semantic: '语义检索' }[value] || '—'
@@ -208,7 +209,7 @@ onMounted(async () => {
   padding: 8px 10px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #f8fafc;
+  background: var(--app-surface-soft);
 }
 
 /* 回答摘要是 Markdown：渲染后压掉默认间距，首尾不留空白 */
@@ -255,7 +256,7 @@ onMounted(async () => {
 .history-page__preview :deep(code) {
   padding: 1px 4px;
   border-radius: 4px;
-  background: #eef2f7;
+  background: var(--app-grid-soft);
   font-size: 12px;
 }
 
@@ -290,7 +291,7 @@ onMounted(async () => {
   padding: 6px 8px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #f8fafc;
+  background: var(--app-surface-soft);
   font-family: Consolas, Menlo, monospace;
   font-size: 12px;
   line-height: 1.6;

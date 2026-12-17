@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.common.exceptions import BusinessException
 from app.models.alert_notification import AlertNotification
 from app.models.diagnosis_report import DiagnosisReport
-from app.models.product import Product
+from app.models.ops import TkProduct
 
 # 白名单：只有这些动作名可以被执行
 ALLOWED_ACTION_TYPES = {
@@ -103,7 +103,7 @@ def _mark_pending_review(
     if not product_id:
         raise BusinessException(message="标记待复核需要指定商品 ID")
 
-    product = db.query(Product).filter(Product.id == int(product_id)).first()
+    product = db.query(TkProduct).filter(TkProduct.id == int(product_id)).first()
     # 商品不存在同样触发整组回滚，避免留下不完整的处理结果。
     if not product:
         raise BusinessException(message=f"商品不存在：{product_id}")

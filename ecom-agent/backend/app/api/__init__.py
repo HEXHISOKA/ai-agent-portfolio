@@ -21,3 +21,6 @@ api.include_router(patrol.router)
 
 from app.api import semantic_debug
 api.include_router(semantic_debug.router)
+
+from app.api import ops as ops_api
+api.include_router(ops_api.router)

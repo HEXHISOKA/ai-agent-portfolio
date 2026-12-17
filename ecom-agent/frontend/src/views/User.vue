@@ -122,6 +122,7 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 defineOptions({ name: 'User' })
 import { Search, Plus } from '@element-plus/icons-vue'
 import { createUserApi, deleteUserApi, getUserPageList, updateUserApi } from '@/api/user'
@@ -129,8 +130,8 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const tableHeaderStyle = {
-  backgroundColor: '#f8fafc',
-  color: '#475569',
+  backgroundColor: themeColor('surface'),
+  color: themeColor('textSoft'),
   fontWeight: 600
 }
 

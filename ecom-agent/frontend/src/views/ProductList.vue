@@ -21,18 +21,19 @@
         @row-click="openDetail"
       >
         <el-table-column prop="name" label="商品名称" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="sku" label="SKU" width="120" show-overflow-tooltip />
         <el-table-column prop="category" label="类目" width="110" />
-        <el-table-column prop="price" label="售价" width="90" />
-        <el-table-column prop="stock" label="库存" width="80" />
-        <el-table-column prop="shelf_status" label="上下架" width="100">
+        <el-table-column prop="price_usd" label="售价 (USD)" width="110" />
+        <el-table-column prop="stock" label="可售库存" width="90" />
+        <el-table-column prop="status" label="销售状态" width="100">
           <template #default="{ row }">
             <el-tag
               size="small"
               effect="light"
               round
-              :type="row.shelf_status === 'on_sale' ? 'success' : 'info'"
+              :type="row.status === 'ACTIVE' ? 'success' : 'info'"
             >
-              {{ shelfLabel(row.shelf_status) }}
+              {{ statusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -86,9 +87,9 @@
             size="small"
             effect="light"
             round
-            :type="detail.product.shelf_status === 'on_sale' ? 'success' : 'info'"
+            :type="detail.product.status === 'ACTIVE' ? 'success' : 'info'"
           >
-            {{ shelfLabel(detail.product.shelf_status) }}
+            {{ statusLabel(detail.product.status) }}
           </el-tag>
           <el-tag
             size="small"
@@ -102,11 +103,11 @@
 
         <div class="product-detail__stats">
           <div class="product-detail__stat">
-            <span class="product-detail__stat-label">售价</span>
-            <span class="product-detail__stat-value">{{ formatMoney(detail.product.price) }}</span>
+            <span class="product-detail__stat-label">售价 (USD)</span>
+            <span class="product-detail__stat-value">{{ formatMoney(detail.product.price_usd) }}</span>
           </div>
           <div class="product-detail__stat">
-            <span class="product-detail__stat-label">库存</span>
+            <span class="product-detail__stat-label">可售库存</span>
             <span class="product-detail__stat-value">{{ detail.product.stock }}</span>
           </div>
           <div class="product-detail__stat">
@@ -119,7 +120,7 @@
             <span class="product-detail__stat-label">订单数 / 成交额</span>
             <span class="product-detail__stat-value">
               {{ detail.order_summary.order_count }} /
-              {{ formatMoney(detail.order_summary.total_amount) }}
+              {{ formatMoney(detail.order_summary.total_amount_usd) }}
             </span>
           </div>
         </div>
@@ -193,10 +194,10 @@
               <el-tag size="small" effect="light" round>{{
                 orderStatusLabel(order.status)
               }}</el-tag>
-              <span class="detail-item__time time-text">{{ order.create_time }}</span>
+              <span class="detail-item__time time-text">{{ order.order_time }}</span>
             </div>
             <div class="detail-item__meta">
-              {{ order.buyer_name }} · {{ formatMoney(order.amount) }} × {{ order.quantity }}
+              {{ order.buyer_handle }} · {{ formatMoney(order.amount_usd) }} × {{ order.quantity }}
             </div>
           </li>
         </ul>
@@ -245,11 +246,12 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 defineOptions({ name: 'ProductList' })
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { getProductPageList, getProductDetail } from '@/api/ecommerce'
-const tableHeaderStyle = { backgroundColor: '#f8fafc', color: '#475569', fontWeight: 600 }
+const tableHeaderStyle = { backgroundColor: themeColor('surface'), color: themeColor('textSoft'), fontWeight: 600 }
 const params = reactive({ page: 1, pageSize: 10, keywords: '' })
 const loading = ref(false)
 const tableData = ref([])
@@ -258,8 +260,8 @@ const drawerVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref(null)
 
-function shelfLabel(v) {
-  return v === 'on_sale' ? '在售' : v === 'off_shelf' ? '下架' : v || '-'
+function statusLabel(v) {
+  return v === 'ACTIVE' ? '在售' : v === 'INACTIVE' ? '停售' : v || '-'
 }
 
 function reviewStatusLabel(v) {
@@ -267,13 +269,19 @@ function reviewStatusLabel(v) {
 }
 
 function orderStatusLabel(v) {
-  const map = { paid: '已支付', shipped: '已发货', completed: '已完成', cancelled: '已取消' }
+  const map = {
+    AWAITING_SHIPMENT: '待发货',
+    IN_TRANSIT: '运输中',
+    DELIVERED: '已送达',
+    COMPLETED: '已完成',
+    CANCELLED: '已取消'
+  }
   return map[v] || v || '-'
 }
 
 function formatMoney(value) {
   const num = Number(value || 0)
-  return `¥${num.toLocaleString('zh-CN', {
+  return `$${num.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`
@@ -384,7 +392,7 @@ onMounted(load)
 
 .product-detail__stat {
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--app-surface-soft);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
 }
@@ -443,7 +451,7 @@ onMounted(load)
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: var(--app-grid-soft);
   overflow: hidden;
 }
 
@@ -454,15 +462,15 @@ onMounted(load)
 }
 
 .rating-bars__fill--bad {
-  background: #ef4444;
+  background: var(--app-danger);
 }
 
 .rating-bars__fill--mid {
-  background: #94a3b8;
+  background: var(--app-text-faint);
 }
 
 .rating-bars__fill--good {
-  background: #10b981;
+  background: var(--app-good);
 }
 
 .rating-bars__count {

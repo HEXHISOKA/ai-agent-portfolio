@@ -99,7 +99,7 @@ def get_stats(db: Session, user_id: int, trend_days: int = 14):
         # 兼容旧routes的原始键；饼图另把SQL别名合并成结构化一类。
         if row.route:
             routes[row.route] = routes.get(row.route, 0) + 1
-        label = "结构化" if row.route in ("sql", "structured") else "语义检索" if row.route == "semantic" else "未判定"
+        label = "结构化" if row.route in ("sql", "structured") else "语义检索" if row.route in ("semantic", "semantic_stats") else "未判定"
         buckets[label] += 1
     # 沿用既有口径：仅success和error进入成功率分母及平均耗时样本。
     terminal = counts.get("success", 0) + counts.get("error", 0)

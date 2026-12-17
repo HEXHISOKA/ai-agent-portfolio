@@ -5,22 +5,22 @@ from sqlalchemy.orm import Session
 from app.common.exceptions import BusinessException
 from app.models.diagnosis_report import DiagnosisReport
 from app.models.alert_notification import AlertNotification
-from app.models.product import Product
+from app.models.ops import TkProduct
 
 
 def list_records(db: Session, user_id: int, kind: str, page: int, page_size: int,
                  keywords: str | None = None):
     model = DiagnosisReport if kind == "reports" else AlertNotification
     # 外连接保留没有关联商品的记录；用户归属条件同时约束列表和总数。
-    query = select(model, Product.name.label("product_name")).outerjoin(
-        Product, model.product_id == Product.id
+    query = select(model, TkProduct.name.label("product_name")).outerjoin(
+        TkProduct, model.product_id == TkProduct.id
     ).where(model.created_by == user_id)
     keyword = (keywords or "").strip()
     # 空白搜索沿用本人全部记录；有关键词时才增加三个文本字段的匹配条件。
     if keyword:
         like = f"%{keyword}%"
         fields = [model.question, model.summary] if kind == "reports" else [model.title, model.content]
-        query = query.where(or_(*(field.ilike(like) for field in [*fields, Product.name])))
+        query = query.where(or_(*(field.ilike(like) for field in [*fields, TkProduct.name])))
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     rows = db.execute(query.order_by(model.id.desc()).offset((page - 1) * page_size).limit(page_size))
     items = [{**{c.name: getattr(row, c.name) for c in model.__table__.columns},

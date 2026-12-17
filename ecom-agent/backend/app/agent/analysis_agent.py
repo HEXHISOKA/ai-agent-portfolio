@@ -19,6 +19,11 @@ def semantic_query(state: AgentState) -> dict[str, Any]:
             "agent_label": "查询分析 Agent"}
 
 
+def semantic_stats_query(state: AgentState) -> dict[str, Any]:
+    return {**nodes.node_semantic_stats_query(state), "current_agent": "analysis",
+            "agent_label": "查询分析 Agent"}
+
+
 def judge_deepen(state: AgentState) -> dict[str, Any]:
     return {**nodes.node_judge_deepen(state), "current_agent": "analysis",
             "agent_label": "查询分析 Agent"}

@@ -170,6 +170,7 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -177,7 +178,7 @@ import { Search } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { useAlertUnread } from '@/composables/useAlertUnread'
 
-const tableHeaderStyle = { backgroundColor: '#f8fafc', color: '#475569', fontWeight: 600 }
+const tableHeaderStyle = { backgroundColor: themeColor('surface'), color: themeColor('textSoft'), fontWeight: 600 }
 const route = useRoute()
 const activeTab = ref(route.query.tab === 'alerts' ? 'alerts' : 'reports')
 const isReportTab = computed(() => activeTab.value === 'reports')
@@ -297,7 +298,7 @@ onMounted(() => { refreshAlertUnread(); load() })
   padding: 10px 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #f8fafc;
+  background: var(--app-surface-soft);
   font-family: inherit;
   font-size: 13px;
   line-height: 1.7;

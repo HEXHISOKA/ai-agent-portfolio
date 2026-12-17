@@ -7,7 +7,7 @@ from app.agent import router_rules
 
 # 编号、统计与明确筛选条件优先交给 SQL，避免拿五条候选代替全量查询。
 STRUCTURED_PATTERN = re.compile(
-    r"订单|(?<![A-Za-z0-9])EO\d{6,}(?![A-Za-z0-9])|库存|价格|售价|销量|销售额|金额|"
+    r"订单|(?<![A-Za-z0-9])(?:EO|TT[A-Z]{2})\d{6,}(?![A-Za-z0-9])|库存|价格|售价|销量|销售额|金额|"
     # 编号后允许直接接数字，也支持“为”、冒号或等号。
     r"(?:商品|产品|评价|评论)\s*(?:id|编号)\s*(?:[:：=]|为)?\s*\d+|"
     r"统计|数量|总数|总计|总共|合计|平均|排名|最多|最少|最高|最低|占比|多少|几\s*[个条笔件]|"
@@ -26,7 +26,20 @@ def load_product_names() -> list[str]:
     if query_engine is None:
         raise ValueError("请先配置 QUERY_DATABASE_URL")
     with QuerySessionLocal() as db:
-        return list(db.execute(text("SELECT name FROM products ORDER BY id")).scalars())
+        return list(db.execute(text("SELECT name FROM tk_products ORDER BY id")).scalars())
+
+
+# 评价内容现象的"普遍/占比"类问题走 LLM 语义统计（含同义表述），不使用字面 LIKE 或 Top-K 语义候选。
+SEMANTIC_STATS_PATTERN = re.compile(r"普遍性?|常见吗|常见程度|占比|比例|发生率|概率|多不多|严重吗")
+# 带这些结构化属性时仍走 SQL 查询，不能把字段统计误当评价内容语义统计。
+STRUCTURED_ATTRIBUTE_PATTERN = re.compile(
+    r"订单|销量|销售额|销售|金额|价格|售价|库存|评分|星级|低分|高分|差评|好评|"
+    r"上架|下架|待复核|编号|id\b|"
+    r"[1-5一二两三四五]\s*(?:分(?!\s*钟)|星)|\d+(?:\.\d+)?\s*元|"
+    r"(?:最近|过去|近)\s*[0-9一二两三四五六七八九十]+\s*(?:天|日|周|月)|"
+    r"今天|昨天|本周|上周|本月|上月|今年|\d{4}[-年]\d{1,2}",
+    re.IGNORECASE,
+)
 
 
 def decide_query_route(question: str, product_names: list[str]) -> dict[str, str]:
@@ -41,6 +54,13 @@ def decide_query_route(question: str, product_names: list[str]) -> dict[str, str
             "route": "sql",
             "kind": "",
             "reason": "明确要求查询全店商品范围",
+        }
+
+    if SEMANTIC_STATS_PATTERN.search(question) and not STRUCTURED_ATTRIBUTE_PATTERN.search(question):
+        return {
+            "route": "semantic_stats",
+            "kind": "review",
+            "reason": "评价内容现象的语义占比统计（LLM 同义判定）",
         }
 
     if STRUCTURED_PATTERN.search(question):

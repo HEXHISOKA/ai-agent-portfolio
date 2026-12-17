@@ -1,36 +1,318 @@
-:root {
-  --app-primary: #2563eb;
-  --app-primary-light: #3b82f6;
-  --app-primary-dark: #1d4ed8;
-  --app-sidebar-bg: #0f172a;
-  --app-sidebar-hover: #1e293b;
-  --app-sidebar-active: #2563eb;
-  --app-bg: #f1f5f9;
-  --app-card-bg: #ffffff;
-  --app-text: #0f172a;
-  --app-text-secondary: #64748b;
-  --app-border: #e2e8f0;
-  --app-radius: 12px;
-  --app-radius-sm: 8px;
-  --app-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --app-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  /* 8pt 间距：页面外边距 / 卡片内边距 / 卡片间距 统一 16 */
-  --app-space-page: 16px;
-  --app-space-card: 16px;
+:root,
+html[data-theme='tide'] {
+  /* ═══ 潮汐玻璃 TIDAL GLASS（默认主题）═══
+     海雾薄荷底 × 珊瑚橙 × 海玻璃青 × 奶油黄；磨砂玻璃卡片与柔和空间感。 */
+  --font-sans: 'Manrope', 'MiSans', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-display: 'Sora', 'MiSans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-num: 'Sora', 'Bahnschrift', 'DIN Alternate', 'PingFang SC', sans-serif;
+
+  --app-primary: #0f7465;
+  --app-primary-light: #2f9c8b;
+  --app-primary-dark: #0a5b50;
+  --app-primary-soft: #d9efea;
+  --app-primary-hover: #0c6558;
+  --app-primary-active: #094f45;
+  --app-primary-contrast: #ffffff;
+  --app-accent: #e8563f;
+  --app-accent-soft: #ffe5de;
+  --app-brass: #b5792a;
+  --app-brass-light: #e6bd85;
+  --app-coral: #ff6b57;
+  --app-mint: #16a88e;
+  --app-sun: #f2b55e;
+  --app-ink: #0b3b34;
+
+  /* 与 04 潮汐玻璃样机一致：左上珊瑚雾、右上薄荷光、底部暖沙，外加两颗柔光气泡 */
+  --app-bg: #eef8f5;
+  --app-bg-image:
+    radial-gradient(640px 540px at 8% 4%, rgba(255, 156, 133, 0.62), transparent 64%),
+    radial-gradient(720px 600px at 94% 10%, rgba(124, 222, 204, 0.64), transparent 64%),
+    radial-gradient(820px 620px at 55% 105%, rgba(255, 214, 148, 0.55), transparent 64%),
+    radial-gradient(320px 320px at 0% 46%, rgba(255, 126, 104, 0.34), transparent 70%),
+    radial-gradient(380px 380px at 100% 54%, rgba(88, 205, 184, 0.34), transparent 70%),
+    linear-gradient(165deg, #eff9f6 0%, #e6f4f1 100%);
+  --app-bg-size: auto;
+  --app-bg-attachment: fixed;
+  /* 点阵纸纹（仅潮汐玻璃显示，其他主题置空） */
+  --app-grain-image: radial-gradient(rgba(11, 59, 52, 0.16) 0.6px, transparent 0.7px);
+  --app-grain-size: 18px 18px;
+  --app-grain-opacity: 0.35;
+  --app-selection-bg: #ffd5c8;
+  --app-selection-color: #0b3b34;
+
+  /* 磨砂玻璃卡：淡白底 + 135° 高光 + 26px 模糊 */
+  --app-card-bg: rgba(255, 255, 255, 0.56);
+  --app-card-bg-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45), transparent 42%);
+  --app-card-tint: rgba(255, 255, 255, 0.42);
+  --app-card-border: rgba(255, 255, 255, 0.82);
+  --app-card-radius: 28px;
+  --app-card-shadow: 0 26px 60px -38px rgba(11, 59, 52, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --app-card-blur: 26px;
+  --app-ring-inner: rgba(255, 255, 255, 0.82);
+  --app-ring-track: rgba(255, 255, 255, 0.72);
+  --app-kpi-bg: rgba(255, 255, 255, 0.6);
+  --app-kpi-border: rgba(255, 255, 255, 0.86);
+  --app-kpi-radius: 20px;
+  --app-kpi-shadow: 0 22px 48px -34px rgba(11, 59, 52, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --app-head-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.4));
+  --app-head-accent: 4px solid var(--app-coral);
+  --app-overlay-bg: #f6fdfa;
+  --app-control-radius: 12px;
+  --app-dialog-radius: 24px;
+  --app-badge-radius: 10px;
+  --app-badge-border-width: 1px;
+  --app-panel-tick: var(--app-coral);
+
+  --app-text: #0b3b34;
+  --app-text-soft: #2f5a50;
+  --app-text-secondary: #557b71;
+  --app-text-faint: #8aa69e;
+  --app-border: rgba(11, 59, 52, 0.12);
+  --app-border-strong: rgba(11, 59, 52, 0.22);
+  --app-input-bg: rgba(255, 255, 255, 0.72);
+  --app-surface-soft: rgba(255, 255, 255, 0.46);
+  --app-grid-soft: rgba(255, 255, 255, 0.32);
+  --app-list-bg: rgba(255, 255, 255, 0.42);
+  --app-quote-bg: rgba(255, 255, 255, 0.58);
+  --app-quote-border: var(--app-mint);
+  --app-quote-text: #1f4d44;
+  --app-scroll-thumb: rgba(11, 59, 52, 0.24);
+  --app-table-header-bg: rgba(255, 255, 255, 0.5);
+  --app-table-header-text: #4a7168;
+  --app-table-text: #153f38;
+  --app-table-border: rgba(11, 59, 52, 0.1);
+  --app-table-hover-bg: rgba(255, 255, 255, 0.52);
+
+  --app-danger: #e0503b;
+  --app-danger-dark: #b43a26;
+  --app-danger-text: #c2432e;
+  --app-warning: #c08a2e;
+  --app-warning-text: #8f6113;
+  --app-good: #0f8a70;
+  --app-good-dark: #0a6653;
+  --app-info: #4b8a94;
+  --app-info-text: #2e6a74;
+  --app-danger-soft-bg: rgba(255, 107, 87, 0.13);
+  --app-warning-soft-bg: rgba(242, 181, 94, 0.17);
+  --app-good-soft-bg: #dcf3ec;
+  --app-danger-border: rgba(224, 80, 59, 0.34);
+  --app-warning-border: rgba(192, 138, 46, 0.36);
+  --app-kpi-danger-bg: linear-gradient(180deg, rgba(255, 235, 229, 0.78), rgba(255, 224, 215, 0.56));
+  --app-kpi-warning-bg: linear-gradient(180deg, rgba(255, 247, 230, 0.82), rgba(255, 238, 210, 0.56));
+  --app-row-danger-bg: rgba(255, 107, 87, 0.1);
+  --app-row-warning-bg: rgba(242, 181, 94, 0.12);
+
+  --badge-bg: rgba(22, 168, 142, 0.14);
+  --badge-color: #0a6355;
+  --badge-border: rgba(22, 168, 142, 0.28);
+  --badge-danger-bg: rgba(255, 107, 87, 0.16);
+  --badge-danger-color: #b43a26;
+  --badge-danger-border: rgba(255, 107, 87, 0.34);
+  --badge-warning-bg: rgba(242, 181, 94, 0.22);
+  --badge-warning-color: #805611;
+  --badge-warning-border: rgba(242, 181, 94, 0.46);
+  --badge-muted-bg: rgba(11, 59, 52, 0.07);
+  --badge-muted-color: #4f6e66;
+  --badge-muted-border: rgba(11, 59, 52, 0.14);
+  --badge-good-bg: rgba(22, 168, 142, 0.17);
+  --badge-good-color: #0a6653;
+  --badge-good-border: rgba(22, 168, 142, 0.32);
+  --badge-info-bg: rgba(111, 180, 192, 0.18);
+  --badge-info-color: #2e6a74;
+  --badge-info-border: rgba(111, 180, 192, 0.34);
+
+  /* 侧栏：悬浮磨砂玻璃 */
+  --sidebar-bg: rgba(255, 255, 255, 0.5);
+  --sidebar-bg-image: linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.34));
+  --sidebar-bg-size: auto;
+  --sidebar-border: rgba(255, 255, 255, 0.8);
+  --sidebar-line: rgba(11, 59, 52, 0.08);
+  --sidebar-mark-bg: var(--app-coral);
+  --sidebar-mark-color: #ffffff;
+  --sidebar-mark-radius: 14px;
+  --sidebar-mark-shadow: 0 12px 24px -12px rgba(232, 86, 63, 0.65);
+  --sidebar-brand-color: #0b3b34;
+  --sidebar-brand-sub: #5b8278;
+  --sidebar-group-color: #7f9c94;
+  --sidebar-item-color: #456c63;
+  --sidebar-item-hover-bg: rgba(255, 255, 255, 0.55);
+  --sidebar-item-hover-color: #0b3b34;
+  --sidebar-item-active-bg: rgba(255, 255, 255, 0.9);
+  --sidebar-item-active-color: #0b3b34;
+  --sidebar-item-active-bar: var(--app-coral);
+  --sidebar-item-radius: 14px;
+  --sidebar-icon-color: #5e837a;
+  --sidebar-icon-active-color: var(--app-coral);
+  --sidebar-avatar-border: rgba(255, 255, 255, 0.9);
+  --sidebar-avatar-bg: var(--app-ink);
+  --sidebar-avatar-color: #eafff8;
+  --sidebar-brand-font: var(--font-display);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(255, 255, 255, 0.42);
+  --topbar-blur: 20px;
+  --topbar-border: 1px solid rgba(255, 255, 255, 0.68);
+  --topbar-title-color: #0b3b34;
+  --topbar-accent: var(--app-coral);
+  --topbar-date-bg: rgba(255, 255, 255, 0.58);
+  --topbar-date-color: #557b71;
+  --topbar-date-border: rgba(255, 255, 255, 0.78);
+  --avatar-bg: #0b3b34;
+  --avatar-color: #eafff8;
+  --avatar-border: 2px solid rgba(255, 255, 255, 0.86);
+
+  /* 登录注册 */
+  --auth-page-bg: var(--app-bg);
+  --auth-form-bg: radial-gradient(560px 380px at 50% 0%, rgba(255, 255, 255, 0.55), transparent 72%);
+  --auth-brand-bg:
+    radial-gradient(700px 520px at 86% 8%, rgba(255, 107, 87, 0.45), transparent 62%),
+    radial-gradient(620px 480px at 8% 92%, rgba(22, 168, 142, 0.45), transparent 62%),
+    linear-gradient(155deg, #0c3f37 0%, #0b352f 55%, #0a2f2a 100%);
+  --auth-brand-line: rgba(255, 255, 255, 0.055);
+  --auth-brand-color: #f2fffb;
+  --auth-brand-muted: #b9d8d0;
+  --auth-brand-kicker: #ffb3a2;
+  --auth-brand-accent: #ff9d88;
+  --auth-brand-rule: rgba(255, 255, 255, 0.16);
+  --auth-brand-foot: #8fb1a8;
+  --auth-brand-font: var(--font-display);
+  --auth-seal-bg: var(--app-coral);
+  --auth-seal-color: #ffffff;
+  --auth-seal-radius: 14px;
+  --auth-card-bg: rgba(255, 255, 255, 0.58);
+  --auth-card-border: rgba(255, 255, 255, 0.86);
+  --auth-card-radius: 26px;
+  --auth-card-shadow: 0 30px 70px -42px rgba(11, 59, 52, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --auth-card-blur: 24px;
+  --auth-card-color: var(--app-text);
+  --auth-card-kicker: var(--app-primary);
+  --auth-field-label: #3d6259;
+
+  /* 图表 */
+  --chart-1: #0f7465;
+  --chart-2: #ff6b57;
+  --chart-3: #f2b55e;
+  --chart-4: #16a88e;
+  --chart-5: #5b8fa8;
+  --chart-6: #e6bd85;
+  --chart-7: #6e8f7d;
+  --chart-8: #c98a7a;
+  --chart-9: #7c8a84;
+  --chart-primary: #0f7465;
+  --chart-secondary: #16a88e;
+  --chart-warning: #c08a2e;
+  --chart-warning-text: #8f6113;
+  --chart-danger: #e8563f;
+  --chart-danger-soft: rgba(232, 86, 63, 0.45);
+  --chart-good: #0f8a70;
+  --chart-good-dark: #0a6653;
+  --chart-info: #4b8a94;
+  --chart-muted: #557b71;
+  --chart-faint: #8aa69e;
+  --chart-axis: rgba(11, 59, 52, 0.2);
+  --chart-grid: rgba(11, 59, 52, 0.08);
+  --chart-grid-soft: rgba(11, 59, 52, 0.13);
+  --chart-text: #0b3b34;
+  --chart-text-soft: #2f5a50;
+  --chart-surface: rgba(255, 255, 255, 0.55);
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.96);
+  --chart-tooltip-border: rgba(11, 59, 52, 0.15);
+  --chart-tooltip-text: #153f38;
+  --chart-neutral: #8aa69e;
+  --chart-brass: #e6bd85;
+  --chart-primary-soft: #9fd2c6;
+
+  /* 布局与兼容别名 */
+  --app-space-page: 20px;
+  --app-space-card: 18px;
   --app-space-gap: 16px;
-  --el-color-primary: #2563eb;
-  --el-color-primary-light-3: #60a5fa;
-  --el-color-primary-light-5: #93c5fd;
-  --el-color-primary-light-7: #bfdbfe;
-  --el-color-primary-light-8: #dbeafe;
-  --el-color-primary-light-9: #eff6ff;
-  --el-color-primary-dark-2: #1d4ed8;
-  --el-border-radius-base: 8px;
+  --app-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --app-radius: var(--app-card-radius);
+  --app-radius-sm: var(--app-control-radius);
+  --app-shadow: var(--app-card-shadow);
+  --app-shadow-md: var(--app-card-shadow);
+
+  /* —— Element Plus：跟随主题变量 —— */
+  --el-color-primary: var(--app-primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--app-primary) 72%, var(--el-bg-color));
+  --el-color-primary-light-5: color-mix(in srgb, var(--app-primary) 52%, var(--el-bg-color));
+  --el-color-primary-light-7: color-mix(in srgb, var(--app-primary) 32%, var(--el-bg-color));
+  --el-color-primary-light-8: color-mix(in srgb, var(--app-primary) 18%, var(--el-bg-color));
+  --el-color-primary-light-9: color-mix(in srgb, var(--app-primary) 10%, var(--el-bg-color));
+  --el-color-primary-dark-2: color-mix(in srgb, var(--app-primary) 84%, #000);
+  --el-color-success: var(--app-good);
+  --el-color-success-light-3: color-mix(in srgb, var(--app-good) 72%, var(--el-bg-color));
+  --el-color-success-light-5: color-mix(in srgb, var(--app-good) 52%, var(--el-bg-color));
+  --el-color-success-light-7: color-mix(in srgb, var(--app-good) 32%, var(--el-bg-color));
+  --el-color-success-light-8: color-mix(in srgb, var(--app-good) 18%, var(--el-bg-color));
+  --el-color-success-light-9: color-mix(in srgb, var(--app-good) 10%, var(--el-bg-color));
+  --el-color-success-dark-2: color-mix(in srgb, var(--app-good) 84%, #000);
+  --el-color-warning: var(--app-warning);
+  --el-color-warning-light-3: color-mix(in srgb, var(--app-warning) 72%, var(--el-bg-color));
+  --el-color-warning-light-5: color-mix(in srgb, var(--app-warning) 52%, var(--el-bg-color));
+  --el-color-warning-light-7: color-mix(in srgb, var(--app-warning) 32%, var(--el-bg-color));
+  --el-color-warning-light-8: color-mix(in srgb, var(--app-warning) 18%, var(--el-bg-color));
+  --el-color-warning-light-9: color-mix(in srgb, var(--app-warning) 10%, var(--el-bg-color));
+  --el-color-warning-dark-2: color-mix(in srgb, var(--app-warning) 84%, #000);
+  --el-color-danger: var(--app-danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--app-danger) 72%, var(--el-bg-color));
+  --el-color-danger-light-5: color-mix(in srgb, var(--app-danger) 52%, var(--el-bg-color));
+  --el-color-danger-light-7: color-mix(in srgb, var(--app-danger) 32%, var(--el-bg-color));
+  --el-color-danger-light-8: color-mix(in srgb, var(--app-danger) 18%, var(--el-bg-color));
+  --el-color-danger-light-9: color-mix(in srgb, var(--app-danger) 10%, var(--el-bg-color));
+  --el-color-danger-dark-2: color-mix(in srgb, var(--app-danger) 84%, #000);
+  --el-color-error: var(--app-danger);
+  --el-color-info: var(--app-info);
+  --el-color-info-light-3: color-mix(in srgb, var(--app-info) 72%, var(--el-bg-color));
+  --el-color-info-light-5: color-mix(in srgb, var(--app-info) 52%, var(--el-bg-color));
+  --el-color-info-light-7: color-mix(in srgb, var(--app-info) 32%, var(--el-bg-color));
+  --el-color-info-light-8: color-mix(in srgb, var(--app-info) 18%, var(--el-bg-color));
+  --el-color-info-light-9: color-mix(in srgb, var(--app-info) 10%, var(--el-bg-color));
+  --el-color-info-dark-2: color-mix(in srgb, var(--app-info) 84%, #000);
+
+  --el-text-color-primary: var(--app-text);
+  --el-text-color-regular: var(--app-text-soft);
+  --el-text-color-secondary: var(--app-text-secondary);
+  --el-text-color-placeholder: var(--app-text-faint);
+  --el-text-color-disabled: color-mix(in srgb, var(--app-text-faint) 75%, var(--app-bg));
+  --el-border-color: var(--app-border);
+  --el-border-color-light: var(--app-border);
+  --el-border-color-lighter: color-mix(in srgb, var(--app-border) 70%, transparent);
+  --el-border-color-extra-light: color-mix(in srgb, var(--app-border) 45%, transparent);
+  --el-border-color-dark: var(--app-border-strong);
+  --el-border-color-hover: var(--app-text-faint);
+  --el-fill-color: var(--app-surface-soft);
+  --el-fill-color-light: color-mix(in srgb, var(--app-surface-soft) 72%, transparent);
+  --el-fill-color-lighter: color-mix(in srgb, var(--app-surface-soft) 50%, transparent);
+  --el-fill-color-extra-light: color-mix(in srgb, var(--app-surface-soft) 32%, transparent);
+  --el-fill-color-dark: var(--app-border);
+  --el-fill-color-darker: var(--app-border-strong);
+  --el-fill-color-blank: var(--app-input-bg);
+  --el-bg-color: var(--app-overlay-bg);
+  --el-bg-color-page: var(--app-bg);
+  --el-bg-color-overlay: var(--app-overlay-bg);
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--app-table-header-bg);
+  --el-table-header-text-color: var(--app-table-header-text);
+  --el-table-text-color: var(--app-table-text);
+  --el-table-border-color: var(--app-table-border);
+  --el-table-row-hover-bg-color: var(--app-table-hover-bg);
+  --el-table-expanded-cell-bg-color: var(--app-card-bg);
+  --el-border-radius-base: var(--app-control-radius);
+  --el-border-radius-small: var(--app-badge-radius);
+  --el-font-family: var(--font-sans);
+  --el-box-shadow-light: var(--app-card-shadow);
+  --el-box-shadow: var(--app-card-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

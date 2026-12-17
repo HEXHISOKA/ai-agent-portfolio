@@ -1,21 +1,36 @@
 <template>
   <div class="auth-page">
-    <div class="auth-panel auth-panel--brand">
-      <div class="brand-content">
-        <div class="brand-logo">
-          <el-icon :size="36"><DataAnalysis /></el-icon>
+    <section class="auth-brand">
+      <div class="auth-brand__top">
+        <div class="auth-brand__seal">
+          <el-icon :size="25"><DataAnalysis /></el-icon>
         </div>
-        <h1>电商分析 Agent</h1>
+        <div class="auth-brand__word">
+          <strong>电商分析 Agent</strong>
+          <small>跨境店铺运营台</small>
+        </div>
+      </div>
+
+      <div class="auth-brand__main">
+        <span class="auth-brand__kicker">本店经营 · 每日复盘</span>
+        <h1>把每天的生意，<br />算清楚，<em>看明白。</em></h1>
         <p>
-          自然语言提问 · 结构化 / 语义检索 · 多智能体协作<br />
-          FastAPI · Vue 3 · Element Plus · LangGraph
+          晨报、异常预警、售后退款、差评语义、真实利润与履约库存，收在同一张运营账本里。
+          问一句就能下钻，从数据一路看到下一步动作。
         </p>
       </div>
-    </div>
-    <div class="auth-panel auth-panel--form">
-      <el-card class="auth-card" shadow="never">
-        <h2 class="title">登录</h2>
-        <p class="subtitle">请输入您的账号信息</p>
+
+      <div class="auth-brand__foot">
+        <span>FastAPI · Vue 3 · LangGraph</span>
+        <span>拟真数据集演示环境</span>
+      </div>
+    </section>
+
+    <section class="auth-form">
+      <div class="auth-card">
+        <span class="auth-card__kicker">欢迎回来</span>
+        <h2>登录工作台</h2>
+        <p class="auth-card__sub">输入店铺运营账号，继续查看今天的经营情况。</p>
         <el-form
           ref="formRef"
           :model="form"
@@ -25,10 +40,13 @@
           @keyup.enter="login"
         >
           <el-form-item prop="username">
-            <el-input v-model="form.username" placeholder="用户名" :prefix-icon="User" />
+            <label class="field-label" for="login-username">账号</label>
+            <el-input id="login-username" v-model="form.username" placeholder="用户名" :prefix-icon="User" />
           </el-form-item>
           <el-form-item prop="password">
+            <label class="field-label" for="login-password">密码</label>
             <el-input
+              id="login-password"
               v-model="form.password"
               type="password"
               placeholder="密码"
@@ -37,16 +55,16 @@
             />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" class="submit-btn" :loading="loadingValue" @click="login">
+            <el-button type="primary" class="auth-submit" :loading="loadingValue" @click="login">
               登录
             </el-button>
           </el-form-item>
-          <div class="footer-link">
+          <div class="auth-foot">
             还没有账号？<router-link to="/register">立即注册</router-link>
           </div>
         </el-form>
-      </el-card>
-    </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -88,104 +106,3 @@ const login = async () => {
   }
 }
 </script>
-
-<style scoped>
-.auth-page {
-  min-height: 100vh;
-  display: flex;
-}
-
-.auth-panel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.auth-panel--brand {
-  background: linear-gradient(145deg, #0f172a 0%, var(--app-primary-dark) 50%, var(--app-primary) 100%);
-  color: #fff;
-  padding: 48px;
-}
-
-.brand-content {
-  max-width: 400px;
-}
-
-.brand-logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 24px;
-  backdrop-filter: blur(8px);
-}
-
-.brand-content h1 {
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.brand-content p {
-  font-size: 15px;
-  line-height: 1.8;
-  opacity: 0.85;
-}
-
-.auth-panel--form {
-  background: var(--app-bg);
-  padding: 24px;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 400px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  padding: 8px 4px 4px;
-}
-
-.title {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--app-text);
-}
-
-.subtitle {
-  margin: 8px 0 28px;
-  font-size: 14px;
-  color: var(--app-text-secondary);
-}
-
-.submit-btn {
-  width: 100%;
-  height: 44px;
-  font-size: 15px;
-}
-
-.footer-link {
-  text-align: center;
-  font-size: 14px;
-  color: var(--app-text-secondary);
-}
-
-.footer-link a {
-  color: var(--app-primary);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.footer-link a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 768px) {
-  .auth-panel--brand {
-    display: none;
-  }
-}
-</style>

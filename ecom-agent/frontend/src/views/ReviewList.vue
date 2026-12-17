@@ -77,14 +77,15 @@
 </template>
 
 <script setup>
+import { themeColor } from '@/utils/chartTheme'
 defineOptions({ name: 'ReviewList' })
 import { Search } from '@element-plus/icons-vue'
 import { getReviewPageList } from '@/api/ecommerce'
 import { ref, reactive, onMounted } from 'vue'
 
 const tableHeaderStyle = {
-  backgroundColor: '#f8fafc',
-  color: '#475569',
+  backgroundColor: themeColor('surface'),
+  color: themeColor('textSoft'),
   fontWeight: 600
 }
 
@@ -160,7 +161,7 @@ onMounted(() => {
   justify-content: center;
   font-size: 11px;
   color: var(--app-text-secondary);
-  background: #f1f5f9;
+  background: var(--app-grid-soft);
   border-radius: 4px;
 }
 </style>

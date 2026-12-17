@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -7,13 +7,22 @@ from app.database import get_db
 from app.models.user import User
 from app.utils.jwt import decode_access_token
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token", auto_error=False)
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
+    x_app_token: str | None = Header(default=None, alias="X-App-Token"),
+    bearer_token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
 ) -> User:
     """JWT token 鉴权验证合法性"""
+    # 云托管网关可能注入它自己的 Authorization 头；前端用自定义 X-App-Token
+    # 传业务 JWT，本地/Swagger 仍回退标准 Bearer。
+    token = x_app_token or bearer_token
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="登录已失效，请重新登录"
+        )
     try:
         payload = decode_access_token(token)
     except Exception:

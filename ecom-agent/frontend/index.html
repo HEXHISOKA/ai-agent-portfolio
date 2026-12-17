@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="tide">
   <head>
     <meta charset="UTF-8">
     <!-- 站点图标：与品牌 logo 同一图案（PNG 优先，ICO 兜底） -->
@@ -7,6 +7,15 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>电商分析 Agent</title>
+    <script>
+      // 渲染前恢复已保存的主题偏好，避免首屏闪烁；缺省为潮汐玻璃
+      try {
+        var saved = localStorage.getItem('ecom_ui_theme')
+        if (['tide', 'night', 'editorial', 'hyper', 'maison'].indexOf(saved) >= 0) {
+          document.documentElement.setAttribute('data-theme', saved)
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

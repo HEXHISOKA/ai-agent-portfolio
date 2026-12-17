@@ -14,6 +14,8 @@ service.interceptors.request.use(
     const token = getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+      // 云托管网关会注入/覆盖 Authorization，业务 JWT 另走自定义头
+      config.headers['X-App-Token'] = token
     }
     return config
   },

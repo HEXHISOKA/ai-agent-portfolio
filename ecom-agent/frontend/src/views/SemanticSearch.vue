@@ -189,7 +189,7 @@ onBeforeUnmount(() => { disposed = true; requestId++ })
 
 .hit-item__rating {
   font-size: 13px;
-  color: #f59e0b;
+  color: var(--app-warning);
   letter-spacing: 1px;
 }
 
@@ -209,18 +209,18 @@ onBeforeUnmount(() => { disposed = true; requestId++ })
   font-size: 12px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: var(--app-grid-soft);
   color: var(--app-text-secondary);
 }
 
 .hit-item__distance.is-related {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--app-good-soft-bg);
+  color: var(--app-good-dark);
 }
 
 .hit-item__distance.is-unrelated {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--app-danger-border);
+  color: var(--app-danger-dark);
 }
 
 .hit-item__text {
